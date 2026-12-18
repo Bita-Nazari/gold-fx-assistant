@@ -66,6 +66,38 @@ Model selections will be based on public benchmark evidence and controlled exper
 | Phase 5 | Integrate MCP tools and implement tool calling. |
 | Phase 6 | Develop FastAPI service, caching, Docker deployment, and final evaluation. |
 
-### 7. Expected Outcome
+## 7. Email Draft Creation
+
+The system provides an email drafting capability through Gmail MCP.
+
+Users can request the assistant to prepare an email in natural language. The LLM generates the email content, and Gmail MCP is used to create a draft in the user's Gmail account.
+
+### Features
+
+- Generate email drafts based on user instructions.
+- Create drafts using Gmail MCP.
+- Require explicit user confirmation before creating a draft.
+- Allow users to review the generated content before confirmation.
+- Return the draft creation status to the user.
+
+### Scope and Limitations
+
+- The system can create email drafts but must never send emails.
+- Reading or retrieving existing emails is not supported.
+- Bulk email creation is not supported.
+- A draft must only be created after an explicit user request and confirmation.
+- The system must inform the user whether draft creation was successful.
+
+### Example
+
+User request: "Write an email to my professor asking for an extension."
+
+Expected behavior:
+1. The LLM generates the email content.
+2. The user reviews and confirms the draft.
+3. Gmail MCP creates the draft in the user's Gmail account.
+4. The system confirms that the draft was created and has not been sent.
+
+### 8. Expected Outcome
 
 A Persian-language intelligent assistant capable of answering gold and currency questions, retrieving authorized market rates, performing calculations, and searching marketplace listings with traceable sources and reliable results.
