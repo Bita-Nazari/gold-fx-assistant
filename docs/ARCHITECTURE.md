@@ -10,10 +10,11 @@ Its main capabilities include:
 - Performing calculations related to gold and currency.
 - Searching for relevant advertisements on Divar.
 - Answering general and educational questions about gold and currency using a knowledge base.
+- Creating email drafts in Gmail based on the user's instructions.
 
-Users submit questions in natural language. The system processes each request, identifies the appropriate processing path, retrieves the required information, and generates a response in Persian.
+Users submit questions or requests in natural language. The system processes each request, identifies the appropriate processing path, retrieves the required information or performs the requested operation, and generates a response in Persian.
 
-The system uses authorized online sources, including TGJU, Estjt, and Divar, as well as a curated knowledge base containing reliable information about gold and currency.
+The system uses authorized online sources, including TGJU, Estjt, and Divar, as well as a curated knowledge base containing reliable information about gold and currency. Gmail is used for the email-draft feature through an MCP integration.
 
 If the system cannot retrieve sufficient or reliable information, it informs the user instead of generating unsupported answers.
 
@@ -37,6 +38,7 @@ For example, it can route requests to:
 - Calculation tools.
 - Divar advertisement search.
 - RAG-based knowledge retrieval.
+- Email draft creation.
 
 ### 2.3 RAG (Retrieval-Augmented Generation)
 
@@ -56,7 +58,7 @@ It enables semantic search, allowing the system to find relevant information bas
 
 MCP provides a standardized way for the application and language model to interact with external tools and data sources.
 
-In this project, MCP is used to connect to external capabilities, including Divar advertisement search.
+In this project, MCP is used to connect to external capabilities, including Divar advertisement search and Gmail draft creation.
 
 ### 2.6 Crawler
 
@@ -80,15 +82,23 @@ It handles calculations separately from the LLM to improve numerical accuracy.
 
 The LLM is responsible for understanding natural-language requests and generating the final Persian response.
 
-It uses retrieved information and results from other components to produce clear and natural answers.
+It uses retrieved information and results from other components to produce clear and natural answers. For email requests, it also generates the proposed email subject and body based on the user's instructions.
 
 It should avoid generating unsupported information when reliable data is unavailable.
+
+### 2.10 Email Draft Creation
+
+The Email Draft Creation component handles requests to prepare emails for the user.
+
+The LLM generates the email subject and body based on the user's instructions. After the user reviews the proposed content and explicitly confirms the request, the Gmail MCP integration creates a draft in the user's Gmail account.
+
+This feature is limited to creating drafts. The system does not send emails, read existing emails, or retrieve inbox messages.
 
 ## 3. Request Flow
 
 The general request-processing flow is as follows:
 
-1. The user submits a question through the application API.
+1. The user submits a question or request through the application API.
 2. FastAPI receives the request.
 3. Jev analyzes the request and identifies its category.
 4. The request is routed to the appropriate component.
@@ -96,6 +106,15 @@ The general request-processing flow is as follows:
 6. The result is provided to the LLM when natural-language response generation is needed.
 7. The LLM generates a Persian response.
 8. FastAPI returns the response to the user.
+
+For email draft requests, the flow includes an additional confirmation step:
+
+1. Jev identifies that the user is requesting an email draft.
+2. The LLM prepares the email subject and body.
+3. The proposed draft is shown to the user for review.
+4. The system proceeds only after the user explicitly confirms draft creation.
+5. The Gmail MCP integration creates the draft in Gmail.
+6. The system informs the user whether draft creation succeeded.
 
 Different requests may follow different processing paths. Not every request requires RAG or external tools.
 
@@ -161,6 +180,19 @@ For calculation-related requests:
 4. The result is returned to the response-generation component.
 5. The LLM explains the result in Persian when necessary.
 
+### 4.5 Email Draft Creation
+
+For email-related requests:
+
+1. Jev identifies that the user wants to prepare an email.
+2. The LLM generates a subject and body based on the user's instructions.
+3. The proposed email content is presented to the user for review.
+4. The system waits for the user's explicit confirmation.
+5. After confirmation, the Gmail MCP integration creates a draft in Gmail.
+6. The system reports the result to the user.
+
+The email is saved as a draft and is not sent. The user remains responsible for reviewing and sending it manually.
+
 ## 5. External Integrations
 
 The system interacts with the following external sources and services:
@@ -170,11 +202,12 @@ The system interacts with the following external sources and services:
 | TGJU | Retrieving gold and currency market data |
 | Estjt | Retrieving gold and currency market data |
 | Divar | Searching for relevant advertisements through MCP |
+| Gmail | Creating email drafts through MCP after user confirmation |
 | LLM Provider | Understanding requests and generating responses |
 | Embedding Model | Converting knowledge-base text into vector representations |
 | Qdrant | Storing and retrieving vector embeddings |
 
-Only authorized URLs and permitted access methods should be used when collecting external data.
+Only authorized URLs and permitted access methods should be used when collecting external data. Gmail access should be limited to the permissions required to create drafts.
 
 ## 6. Technology Stack
 
@@ -191,6 +224,7 @@ The initial technology stack includes:
 | Docker | Application containerization |
 | LLM | Natural-language understanding and response generation |
 | Embedding Model | Generating vector representations of documents |
+| Gmail MCP Integration | Creating email drafts in Gmail |
 
 The exact LLM and embedding providers can be selected during implementation and evaluation.
 
@@ -238,6 +272,14 @@ If the Calculator receives invalid or incomplete inputs:
 - It should request the missing information when necessary.
 - It should avoid returning misleading numerical results.
 
+### 7.6 Gmail MCP Integration Failure
+
+If the Gmail MCP integration cannot create a draft:
+
+- The system should inform the user that draft creation failed.
+- It must not claim that the email was saved when the operation was unsuccessful.
+- It should not attempt to send the email as an alternative.
+
 ## 8. Design Principles
 
 The system should follow these principles:
@@ -246,5 +288,5 @@ The system should follow these principles:
 - **Transparency:** External data should include its source and retrieval time when available.
 - **Accuracy:** Numerical calculations should be handled by dedicated calculation logic.
 - **Modularity:** Each component should have a clearly defined responsibility.
-- **Safety:** The system should avoid fabricated prices, advertisements, and unsupported claims.
+- **Safety:** The system should avoid fabricated prices, advertisements, and unsupported claims. Email drafts must not be created without explicit user confirmation, and the system must not send emails.
 - **Maintainability:** External sources and processing components should be replaceable without requiring major changes to the entire system.
