@@ -192,7 +192,9 @@ class ArticleChunker:
                 "source": article.get("source"),
                 "category": article.get("category"),
                 "url": article.get("url"),
-                "published_at": article.get("published_at")
+                "published_at": article.get("published_at"),
+                "content_type": article.get("content_type"),
+                "content_hash": article.get("content_hash"),
             }
 
             chunks.append(chunk)
