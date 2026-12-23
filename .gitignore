@@ -5,3 +5,7 @@ __pycache__/
 qdrant_storage/
 data/raw/
 .ipynb_checkpoints/
+data/articles
+data/chunks
+config
+.chainlit
