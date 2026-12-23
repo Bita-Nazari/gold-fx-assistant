@@ -43,7 +43,7 @@ def run_article():
 
         print(f"\nProcessing: {url}")
 
-        html = fetch_page(url)
+        html,content_type = fetch_page(url)
 
         if not html:
             continue
@@ -58,7 +58,8 @@ def run_article():
         saved = storage.save_article(
             url_data=url_data,
             raw_data=parsed,
-            cleaned_data=cleaned
+            cleaned_data=cleaned,
+            content_type = content_type
         )
 
         print("Article saved!" if saved else "Duplicate article!")
