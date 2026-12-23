@@ -9,5 +9,5 @@ def fetch_page(url):
     response = requests.get(url, headers=headers, timeout=20)
 
     response.raise_for_status()
-
-    return response.text
+    content_type = response.headers.get("Content-Type")
+    return response.text , content_type
