@@ -51,7 +51,8 @@ class url_manager :
 
             valid_urls.append({
                 "url": normalized_url,
-                "category": item.get("category", "general")
+                "category": item.get("category", "general"),
+                "source": item.get("source", "unknown")
             })
 
         return valid_urls
