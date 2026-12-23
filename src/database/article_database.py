@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 from datetime import datetime, timezone
 from urllib.parse import urlsplit, urlunsplit
+import hashlib
 
 
 class ArticleStorage:
@@ -82,7 +83,7 @@ class ArticleStorage:
 
         return ids
 
-    def save_article(self, url_data, raw_data, cleaned_data):
+    def save_article(self, url_data, raw_data, cleaned_data ,content_type = None):
 
         url = url_data["url"]
         source = url_data.get("source")
@@ -113,7 +114,8 @@ class ArticleStorage:
 
         if not cleaned_content.strip():
             raise ValueError("Article content is empty")
-
+        content_hash = hashlib.sha256(
+        cleaned_content.encode("utf-8")).hexdigest()
         article = {
             "schema_version": 1,
             "id": article_id,
@@ -129,10 +131,12 @@ class ArticleStorage:
 
             "raw_content": raw_content,
             "cleaned_content": cleaned_content,
-
+            "content_type": content_type,
+            "content_hash": content_hash,
             "crawled_at": datetime.now(
                 timezone.utc
-            ).isoformat()
+            ).isoformat(),
+            
         }
 
         with open(file_path, "a", encoding="utf-8") as file:
