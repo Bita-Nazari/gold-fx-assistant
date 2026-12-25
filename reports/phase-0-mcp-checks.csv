@@ -1,0 +1,3 @@
+service,reachable,tools_available,required_permissions,check_date,status_or_blocker,fixture_used,notes
+Divar,yes,divar_suggest; search_ads; ad_details; get_ads_batch; compare_ads; find_best_value; market_price",Read_only,1405/10/02,connecte,
+Google Gmail MCP,true,create_draft,gmail.compose,2026-12-25,passed,false,"OAuth 2.0 authentication successful; create_draft executed successfully; draft verified in Gmail; no email was sent or read"
